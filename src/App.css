@@ -829,4 +829,8 @@ select:focus {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 #f1f5f9;
 }
+.copyright-footer {
+        font-size: 12px;
+        padding: 18px 10px;
+    }
 }

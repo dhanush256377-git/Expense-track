@@ -860,10 +860,18 @@ function App() {
           </div>
         </section>
 
-        <footer className="dashboard-footer">
-          FinTrack · Personal Finance Manager · Manage your money smarter
-        </footer>
+        
+    <footer class="copyright-footer">
 
+        <p>
+            &copy; <span id="copyrightYear"></span> Dhanush T. All Rights Reserved.
+        </p>
+
+        <p>
+            Expense Tracker | Designed &amp; Developed by Dhanush T of AI&DS
+        </p>
+
+    </footer>
       </main>
     </div>
   )
