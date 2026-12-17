@@ -69,6 +69,10 @@ function App() {
 
   const [budgetInput, setBudgetInput] = useState(String(budget))
 
+  // Mobile navigation
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false)
+  const [activeMobileTab, setActiveMobileTab] = useState('home')
+
   // Expense form
   const [title, setTitle] = useState('')
   const [amount, setAmount] = useState('')
@@ -88,6 +92,7 @@ function App() {
   const [filterCategory, setFilterCategory] = useState('All')
   const [incomeSearch, setIncomeSearch] = useState('')
 
+  // Save data
   useEffect(() => {
     localStorage.setItem('expenses', JSON.stringify(expenses))
   }, [expenses])
@@ -110,8 +115,19 @@ function App() {
 
   const toggleTheme = () => setDarkMode(prev => !prev)
 
+  // Mobile navigation helpers
+  function goToMobileTab(tab) {
+    setActiveMobileTab(tab)
+    setMobileMoreOpen(false)
+  }
+
+  function closeMobileMenu() {
+    setMobileMoreOpen(false)
+  }
+
   const currentMonth = today().slice(0, 7)
 
+  // Financial calculations
   const totalExpenses = expenses.reduce(
     (sum, item) => sum + Number(item.amount), 0
   )
@@ -153,6 +169,7 @@ function App() {
     expenses.map(item => item.category)
   ).size
 
+  // Expense chart data
   const categoryData = categories
     .map(item => ({
       name: item,
@@ -162,6 +179,7 @@ function App() {
     }))
     .filter(item => item.value > 0)
 
+  // Six-month comparison data
   const comparisonData = []
 
   for (let i = 5; i >= 0; i--) {
@@ -193,6 +211,7 @@ function App() {
     })
   }
 
+  // Search and filter
   const filteredExpenses = expenses.filter(item => {
     const matchesSearch = item.title
       .toLowerCase()
@@ -321,6 +340,7 @@ function App() {
     }
   }
 
+  // Budget action
   function handleBudgetUpdate(e) {
     e.preventDefault()
 
@@ -337,7 +357,9 @@ function App() {
   return (
     <div className={`dashboard-layout ${darkMode ? 'dark-mode' : ''}`}>
 
+      {/* DESKTOP SIDEBAR */}
       <aside className="sidebar">
+
         <div className="brand">
           <div className="brand-icon">₹</div>
           <div>
@@ -362,15 +384,116 @@ function App() {
           <div className="sidebar-tip">
             <span>💡</span>
             <h3>Smart Saving</h3>
-            <p>Track your income and expenses to build better saving habits.</p>
+            <p>
+              Track your income and expenses to build better saving habits.
+            </p>
           </div>
+
           <p className="sidebar-footer">FinTrack © 2026</p>
         </div>
+
       </aside>
 
+      {/* MOBILE BOTTOM NAVIGATION */}
+      <nav className="mobile-bottom-nav">
+
+        <a
+          href="#overview"
+          className={`mobile-nav-item ${activeMobileTab === 'home' ? 'active' : ''}`}
+          onClick={() => goToMobileTab('home')}
+        >
+          <span>⌂</span>
+          <small>Home</small>
+        </a>
+
+        <a
+          href="#analytics"
+          className={`mobile-nav-item ${activeMobileTab === 'analytics' ? 'active' : ''}`}
+          onClick={() => goToMobileTab('analytics')}
+        >
+          <span>▥</span>
+          <small>Analytics</small>
+        </a>
+
+        <a
+          href="#budget"
+          className={`mobile-nav-item ${activeMobileTab === 'budget' ? 'active' : ''}`}
+          onClick={() => goToMobileTab('budget')}
+        >
+          <span>◉</span>
+          <small>Budget</small>
+        </a>
+
+        <button
+          type="button"
+          className={`mobile-nav-item ${mobileMoreOpen ? 'selected' : ''}`}
+          onClick={() => setMobileMoreOpen(prev => !prev)}
+          aria-expanded={mobileMoreOpen}
+        >
+          <span>☰</span>
+          <small>More</small>
+        </button>
+
+      </nav>
+
+      {/* MOBILE MORE MENU */}
+      {mobileMoreOpen && (
+        <>
+          <div
+            className="mobile-menu-overlay"
+            onClick={closeMobileMenu}
+          />
+
+          <div className="mobile-more-menu">
+
+            <h3>More Features</h3>
+
+            <a
+              href="#add-income"
+              onClick={closeMobileMenu}
+            >
+              <span>＋</span> Add Income
+            </a>
+
+            <a
+              href="#add-expense"
+              onClick={closeMobileMenu}
+            >
+              <span>－</span> Add Expense
+            </a>
+
+            <a
+              href="#income-records"
+              onClick={closeMobileMenu}
+            >
+              <span>↗</span> Income Records
+            </a>
+
+            <a
+              href="#transactions"
+              onClick={closeMobileMenu}
+            >
+              <span>⇄</span> Expense Records
+            </a>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+            >
+              <span>{darkMode ? '☀️' : '🌙'}</span>
+              {darkMode ? 'Light Mode' : 'Dark Mode'}
+            </button>
+
+          </div>
+        </>
+      )}
+
+      {/* MAIN CONTENT */}
       <main className="dashboard-main">
 
+        {/* DASHBOARD HEADER */}
         <header className="dashboard-header" id="overview">
+
           <div>
             <p className="welcome-text">WELCOME BACK</p>
             <h1>Financial Dashboard</h1>
@@ -380,6 +503,7 @@ function App() {
           </div>
 
           <div className="header-actions">
+
             <button className="theme-toggle" onClick={toggleTheme}>
               {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
             </button>
@@ -391,11 +515,14 @@ function App() {
                 year: 'numeric'
               })}
             </div>
+
           </div>
+
         </header>
 
-        {/* Financial Summary */}
+        {/* FINANCIAL SUMMARY */}
         <section className="summary-grid">
+
           <div className="summary-card purple-card">
             <div className="summary-top">
               <span>Total Income</span>
@@ -419,7 +546,9 @@ function App() {
               <span>Total Savings</span>
               <div className="summary-icon">✦</div>
             </div>
-            <h2 className={savings < 0 ? 'danger-text' : ''}>{money(savings)}</h2>
+            <h2 className={savings < 0 ? 'danger-text' : ''}>
+              {money(savings)}
+            </h2>
             <p>Income minus expenses</p>
           </div>
 
@@ -431,10 +560,12 @@ function App() {
             <h2>{savingsRate.toFixed(1)}%</h2>
             <p>Percentage of income saved</p>
           </div>
+
         </section>
 
-        {/* Monthly Overview */}
+        {/* MONTHLY OVERVIEW */}
         <section className="summary-grid">
+
           <div className="summary-card green-card">
             <div className="summary-top">
               <span>Monthly Income</span>
@@ -472,10 +603,12 @@ function App() {
             <h2>{expenses.length + income.length}</h2>
             <p>Income and expense records</p>
           </div>
+
         </section>
 
-        {/* Budget */}
+        {/* BUDGET */}
         <section className="panel budget-panel" id="budget">
+
           <div className="panel-heading">
             <div>
               <h2>Monthly Expense Budget</h2>
@@ -485,7 +618,9 @@ function App() {
           </div>
 
           <form className="budget-form" onSubmit={handleBudgetUpdate}>
+
             <label htmlFor="budget">Set Budget (₹)</label>
+
             <input
               id="budget"
               type="number"
@@ -494,24 +629,32 @@ function App() {
               onChange={e => setBudgetInput(e.target.value)}
               required
             />
-            <button type="submit" className="primary-btn">Update Budget</button>
+
+            <button type="submit" className="primary-btn">
+              Update Budget
+            </button>
+
           </form>
 
           <div className="budget-summary">
+
             <div>
               <p>Spent</p>
               <h3>{money(monthlyTotal)}</h3>
             </div>
+
             <div>
               <p>Remaining</p>
               <h3 className={remainingBudget < 0 ? 'danger-text' : 'success-text'}>
                 {money(remainingBudget)}
               </h3>
             </div>
+
             <div>
               <p>Budget Used</p>
               <h3>{budgetPercentage.toFixed(1)}%</h3>
             </div>
+
           </div>
 
           <div className="budget-progress">
@@ -526,12 +669,14 @@ function App() {
               ? '⚠ You have exceeded your monthly budget.'
               : '✓ You are within your monthly budget.'}
           </p>
+
         </section>
 
-        {/* Analytics */}
+        {/* ANALYTICS */}
         <section id="analytics" className="analytics-grid">
 
           <div className="panel chart-panel">
+
             <div className="panel-heading">
               <div>
                 <h2>Expense Analytics</h2>
@@ -569,9 +714,11 @@ function App() {
                 </PieChart>
               </ResponsiveContainer>
             )}
+
           </div>
 
           <div className="panel chart-panel">
+
             <div className="panel-heading">
               <div>
                 <h2>Income vs Expenses</h2>
@@ -590,11 +737,14 @@ function App() {
                 <Bar dataKey="Expenses" fill="#f59e0b" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+
           </div>
+
         </section>
 
-        {/* Add Income */}
+        {/* ADD INCOME */}
         <section className="panel" id="add-income">
+
           <div className="panel-heading">
             <div>
               <h2>{editingIncomeId ? 'Edit Income' : 'Add New Income'}</h2>
@@ -604,6 +754,7 @@ function App() {
           </div>
 
           <form className="expense-form" onSubmit={handleAddIncome}>
+
             <div className="form-group">
               <label htmlFor="incomeTitle">Income Description</label>
               <input
@@ -655,21 +806,30 @@ function App() {
             </div>
 
             <div className="form-buttons">
+
               <button type="submit" className="primary-btn">
                 {editingIncomeId ? 'Update Income' : '＋ Add Income'}
               </button>
 
               {editingIncomeId && (
-                <button type="button" className="secondary-btn" onClick={resetIncomeForm}>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={resetIncomeForm}
+                >
                   Cancel
                 </button>
               )}
+
             </div>
+
           </form>
+
         </section>
 
-        {/* Income History */}
+        {/* INCOME RECORDS */}
         <section className="panel" id="income-records">
+
           <div className="panel-heading">
             <div>
               <h2>Income Records</h2>
@@ -688,7 +848,9 @@ function App() {
           </div>
 
           <div className="table-wrapper">
+
             <table className="transaction-table">
+
               <thead>
                 <tr>
                   <th>Description</th>
@@ -698,19 +860,29 @@ function App() {
                   <th>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
+
                 {filteredIncome.map(item => (
                   <tr key={item.id}>
                     <td className="transaction-title">{item.title}</td>
-                    <td><span className="category-badge">{item.source}</span></td>
+                    <td>
+                      <span className="category-badge">{item.source}</span>
+                    </td>
                     <td>{item.date}</td>
                     <td className="transaction-amount">{money(item.amount)}</td>
                     <td>
                       <div className="table-actions">
-                        <button className="edit-btn" onClick={() => handleEditIncome(item)}>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEditIncome(item)}
+                        >
                           Edit
                         </button>
-                        <button className="delete-btn" onClick={() => handleDeleteIncome(item.id)}>
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDeleteIncome(item.id)}
+                        >
                           Delete
                         </button>
                       </div>
@@ -720,16 +892,23 @@ function App() {
 
                 {filteredIncome.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="table-empty">No income records found.</td>
+                    <td colSpan="5" className="table-empty">
+                      No income records found.
+                    </td>
                   </tr>
                 )}
+
               </tbody>
+
             </table>
+
           </div>
+
         </section>
 
-        {/* Expenses */}
+        {/* ADD EXPENSE */}
         <section className="panel" id="add-expense">
+
           <div className="panel-heading">
             <div>
               <h2>{editingId ? 'Edit Expense' : 'Add New Expense'}</h2>
@@ -738,6 +917,7 @@ function App() {
           </div>
 
           <form className="expense-form" onSubmit={handleAddExpense}>
+
             <div className="form-group">
               <label htmlFor="title">Expense Title</label>
               <input
@@ -766,8 +946,14 @@ function App() {
 
             <div className="form-group">
               <label htmlFor="category">Category</label>
-              <select id="category" value={category} onChange={e => setCategory(e.target.value)}>
-                {categories.map(item => <option key={item} value={item}>{item}</option>)}
+              <select
+                id="category"
+                value={category}
+                onChange={e => setCategory(e.target.value)}
+              >
+                {categories.map(item => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
               </select>
             </div>
 
@@ -783,29 +969,42 @@ function App() {
             </div>
 
             <div className="form-buttons">
+
               <button type="submit" className="primary-btn">
                 {editingId ? 'Update Expense' : '＋ Add Expense'}
               </button>
 
               {editingId && (
-                <button type="button" className="secondary-btn" onClick={resetExpenseForm}>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={resetExpenseForm}
+                >
                   Cancel
                 </button>
               )}
+
             </div>
+
           </form>
+
         </section>
 
+        {/* EXPENSE RECORDS */}
         <section className="panel" id="transactions">
+
           <div className="panel-heading">
             <div>
               <h2>Expense Records</h2>
               <p>Manage your recorded expenses</p>
             </div>
-            <span className="panel-badge">{filteredExpenses.length} Records</span>
+            <span className="panel-badge">
+              {filteredExpenses.length} Records
+            </span>
           </div>
 
           <div className="expense-filters">
+
             <input
               type="text"
               placeholder="Search expenses..."
@@ -813,14 +1012,22 @@ function App() {
               onChange={e => setSearchTerm(e.target.value)}
             />
 
-            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+            <select
+              value={filterCategory}
+              onChange={e => setFilterCategory(e.target.value)}
+            >
               <option value="All">All Categories</option>
-              {categories.map(item => <option key={item} value={item}>{item}</option>)}
+              {categories.map(item => (
+                <option key={item} value={item}>{item}</option>
+              ))}
             </select>
+
           </div>
 
           <div className="table-wrapper">
+
             <table className="transaction-table">
+
               <thead>
                 <tr>
                   <th>Expense</th>
@@ -830,19 +1037,29 @@ function App() {
                   <th>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
+
                 {filteredExpenses.map(item => (
                   <tr key={item.id}>
                     <td className="transaction-title">{item.title}</td>
-                    <td><span className="category-badge">{item.category}</span></td>
+                    <td>
+                      <span className="category-badge">{item.category}</span>
+                    </td>
                     <td>{item.date}</td>
                     <td className="transaction-amount">{money(item.amount)}</td>
                     <td>
                       <div className="table-actions">
-                        <button className="edit-btn" onClick={() => handleEditExpense(item)}>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEditExpense(item)}
+                        >
                           Edit
                         </button>
-                        <button className="delete-btn" onClick={() => handleDeleteExpense(item.id)}>
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDeleteExpense(item.id)}
+                        >
                           Delete
                         </button>
                       </div>
@@ -852,26 +1069,34 @@ function App() {
 
                 {filteredExpenses.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="table-empty">No transactions found.</td>
+                    <td colSpan="5" className="table-empty">
+                      No transactions found.
+                    </td>
                   </tr>
                 )}
+
               </tbody>
+
             </table>
+
           </div>
+
         </section>
 
-        
-    <footer class="copyright-footer">
+        {/* COPYRIGHT FOOTER */}
+        <footer className="copyright-footer">
 
-        <p>
-            &copy; <span id="copyrightYear"></span> Dhanush T. All Rights Reserved.
-        </p>
+          <p>
+            &copy; <span>{new Date().getFullYear()}</span> Dhanush T.
+            All Rights Reserved.
+          </p>
 
-        <p>
-            Expense Tracker | Designed &amp; Developed by Dhanush T of AI&DS
-        </p>
+          <p>
+            Expense Tracker | Designed &amp; Developed by Dhanush T of AI&amp;DS
+          </p>
 
-    </footer>
+        </footer>
+
       </main>
     </div>
   )
